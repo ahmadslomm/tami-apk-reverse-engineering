@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تقرير الهندسة العكسية — تطبيق Tami (com.ysl.talk)</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --border:#2a3441;
+    --txt:#e6edf3; --muted:#9aa7b4; --accent:#4f8cff; --accent2:#7c5cff;
+    --green:#3fb950; --amber:#d29922; --red:#f85149; --cyan:#39c5cf;
+    --chip:#21324a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font-family:"Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;line-height:1.75;font-size:16px}
+  a{color:var(--accent);text-decoration:none}
+  header.hero{
+    background:radial-gradient(1200px 400px at 80% -10%,rgba(124,92,255,.35),transparent),
+               radial-gradient(900px 380px at 10% 0%,rgba(79,140,255,.30),transparent),
+               linear-gradient(180deg,#11161f,#0d1117);
+    border-bottom:1px solid var(--border);padding:56px 24px 40px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .hero h1{font-size:2.5rem;margin:0 0 6px;letter-spacing:.3px}
+  .hero .sub{color:var(--muted);font-size:1.05rem}
+  .badges{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px}
+  .badge{background:var(--chip);border:1px solid var(--border);border-radius:999px;
+         padding:6px 14px;font-size:.85rem;color:#cde0ff}
+  .badge b{color:#fff}
+  nav.toc{position:sticky;top:0;z-index:20;background:rgba(13,17,23,.9);
+          backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:10px 0}
+  nav.toc .wrap{display:flex;gap:8px;flex-wrap:wrap;font-size:.82rem}
+  nav.toc a{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--muted)}
+  nav.toc a:hover{color:#fff;border-color:var(--accent)}
+  section{padding:40px 0;border-bottom:1px solid var(--border)}
+  h2{font-size:1.55rem;margin:0 0 4px;display:flex;align-items:center;gap:12px}
+  h2 .ic{font-size:1.4rem}
+  h2 .num{color:var(--accent2);font-weight:800}
+  .lead{color:var(--muted);margin:0 0 22px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:760px){.g2,.g3{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px 20px}
+  .card h3{margin:0 0 8px;font-size:1.05rem;color:#fff}
+  .card p{margin:0;color:var(--muted);font-size:.92rem}
+  .kv{width:100%;border-collapse:collapse;font-size:.92rem}
+  .kv td,.kv th{padding:10px 12px;border-bottom:1px solid var(--border);text-align:right;vertical-align:top}
+  .kv th{color:var(--muted);font-weight:600;width:230px}
+  .kv td code,code.inline{background:#0b0f16;border:1px solid var(--border);border-radius:6px;
+        padding:2px 7px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em;color:#a9d1ff;direction:ltr;display:inline-block}
+  table.data{width:100%;border-collapse:collapse;font-size:.9rem;overflow:hidden;border-radius:12px}
+  table.data th{background:var(--panel2);color:#cfe0f5;text-align:right;padding:11px 13px;font-weight:600;border-bottom:2px solid var(--border)}
+  table.data td{padding:10px 13px;border-bottom:1px solid var(--border);color:var(--txt)}
+  table.data tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tag{display:inline-block;font-size:.72rem;padding:2px 9px;border-radius:6px;font-weight:700;direction:ltr}
+  .t-red{background:rgba(248,81,73,.15);color:#ff8079;border:1px solid rgba(248,81,73,.4)}
+  .t-amber{background:rgba(210,153,34,.15);color:#e3b341;border:1px solid rgba(210,153,34,.4)}
+  .t-green{background:rgba(63,185,80,.15);color:#56d364;border:1px solid rgba(63,185,80,.4)}
+  .t-blue{background:rgba(79,140,255,.15);color:#79b0ff;border:1px solid rgba(79,140,255,.4)}
+  .pill{display:inline-block;background:var(--chip);border:1px solid var(--border);border-radius:8px;
+        padding:5px 11px;margin:4px 4px 0 0;font-size:.82rem;color:#cde0ff}
+  .risk{border-right:4px solid var(--border);padding:14px 18px;margin:12px 0;background:var(--panel);border-radius:0 12px 12px 0}
+  .risk.high{border-color:var(--red)} .risk.med{border-color:var(--amber)} .risk.low{border-color:var(--green)}
+  .risk h4{margin:0 0 4px;font-size:1rem;display:flex;gap:8px;align-items:center}
+  .risk p{margin:0;color:var(--muted);font-size:.9rem}
+  .note{background:rgba(79,140,255,.08);border:1px solid rgba(79,140,255,.3);border-radius:10px;padding:12px 16px;color:#bcd6ff;font-size:.9rem}
+  footer{padding:34px 0;color:var(--muted);font-size:.85rem;text-align:center}
+  /* flow diagram */
+  .flow{display:flex;flex-direction:column;gap:0;align-items:center;padding:8px 0}
+  .frow{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  .node{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--border);
+        border-radius:12px;padding:12px 16px;text-align:center;min-width:150px}
+  .node .t{font-weight:700;color:#fff;font-size:.95rem}
+  .node .d{color:var(--muted);font-size:.75rem;margin-top:2px}
+  .node.start{border-color:var(--green)} .node.auth{border-color:var(--amber)} .node.core{border-color:var(--accent)}
+  .arrow{color:var(--muted);font-size:1.4rem;line-height:1;padding:6px 0}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:14px;font-size:.8rem;color:var(--muted)}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:5px;vertical-align:middle}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>🔍 تقرير الهندسة العكسية — تطبيق <span style="color:var(--cyan)">Tami</span></h1>
+    <div class="sub">تحليل تقني كامل لملف APK · تطبيق دردشة صوتية اجتماعية (Voice-Chat / Live Rooms)</div>
+    <div class="badges">
+      <span class="badge">الحزمة: <b>com.ysl.talk</b></span>
+      <span class="badge">الإصدار: <b>3.02.128</b> (128)</span>
+      <span class="badge">الحجم: <b>113 MB</b></span>
+      <span class="badge">Min SDK: <b>23</b></span>
+      <span class="badge">Target SDK: <b>35 (Android 15)</b></span>
+      <span class="badge">Kotlin <b>1.8.10</b></span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#overview">① نظرة عامة</a>
+  <a href="#entry">② نقطة البداية</a>
+  <a href="#screens">③ الشاشات والمكوّنات</a>
+  <a href="#flow">④ خريطة التنقّل</a>
+  <a href="#features">⑤ الميزات</a>
+  <a href="#api">⑥ السيرفرات و API</a>
+  <a href="#auth">⑦ تسجيل الدخول</a>
+  <a href="#files">⑧ تحليل res/ و dex</a>
+  <a href="#tech">⑨ المكتبات والتقنيات</a>
+  <a href="#security">⑩ الملاحظات الأمنية</a>
+</div></nav>
+
+<main class="wrap">
+
+<!-- 1 -->
+<section id="overview">
+  <h2><span class="ic">📱</span><span class="num">①</span> نظرة عامة على التطبيق</h2>
+  <p class="lead">التطبيق عبارة عن منصّة <b>دردشة صوتية اجتماعية / غرف بث حيّ (Voice-Chat Live Rooms)</b> على غرار التطبيقات الصينية من هذا النوع، مع نظام هدايا، ثنائيات (CP/Couple)، ميداليات، تصنيفات ولوحات شرف. تشير الأصول والمكتبات بوضوح إلى غرف صوتية جماعية بمحرّك بث لحظي.</p>
+  <div class="grid g2">
+    <table class="kv">
+      <tr><th>اسم التطبيق</th><td><code>Tami</code> (من <code>@string/eb</code>)</td></tr>
+      <tr><th>اسم الحزمة</th><td><code>com.ysl.talk</code></td></tr>
+      <tr><th>الإصدار</th><td>3.02.128 — versionCode <code>128</code></td></tr>
+      <tr><th>مشروع Firebase</th><td><code>tami-98c4a</code></td></tr>
+      <tr><th>نوع التطبيق</th><td>دردشة صوتية / غرف حيّة + هدايا افتراضية</td></tr>
+      <tr><th>لغة البناء</th><td>Kotlin 1.8.10 · Gradle 8.7 · AGP/compileSdk 35</td></tr>
+    </table>
+    <table class="kv">
+      <tr><th>الفئة المستهدفة</th><td>أسواق متعددة — <b>125 لغة</b> (بينها العربية <code>values-ar</code>)</td></tr>
+      <tr><th>محرّك الصوت/الفيديو</th><td>Agora RTC (بث لحظي)</td></tr>
+      <tr><th>المراسلة الفورية</th><td>Tencent IM + NetEase NIM</td></tr>
+      <tr><th>الدفع</th><td>Google Play Billing 8.0.0 (شراء داخل التطبيق)</td></tr>
+      <tr><th>عدد الشاشات (Activities)</th><td>84 (منها 74 خاصة بالتطبيق)</td></tr>
+      <tr><th>التمويه (Obfuscation)</th><td>عالٍ — أسماء أصناف مموّهة بالكامل</td></tr>
+    </table>
+  </div>
+  <div class="note" style="margin-top:16px">💡 معظم أسماء الأصناف/الشاشات مموّهة بأسماء وهمية مأخوذة من تطبيقات أخرى (مثل <code>LiveMultiPkCritMoment</code>, <code>KwaishopResource</code>) لتضليل الهندسة العكسية؛ لذلك لا يمكن الاعتماد على أسماء الـ Activities لمعرفة وظيفتها الحقيقية.</div>
+</section>
+
+<!-- 2 -->
+<section id="entry">
+  <h2><span class="ic">🚪</span><span class="num">②</span> شاشة البداية (Main Entry Point)</h2>
+  <p class="lead">من ملف <code>AndroidManifest.xml</code>، الشاشة الوحيدة الحاملة لـ <code>action.MAIN</code> + <code>category.LAUNCHER</code>:</p>
+  <table class="kv">
+    <tr><th>Launcher Activity</th><td><code>blind.ivker.lynxi.SFStPatternInfoUserActivity</code></td></tr>
+    <tr><th>Application class</th><td>موجود ومهيّأ عبر مزوّدات التهيئة (Startup / Firebase / Adjust / AutoSize)</td></tr>
+    <tr><th>مخطّطات الروابط (Deep Links)</th><td>Scheme: <code>fbconnect</code> · Host: <code>cct.com.ysl.talk</code> · Scheme ديناميكي <code>@string/aa6</code></td></tr>
+  </table>
+  <div class="note" style="margin-top:14px">الاسم مموّه؛ لكن السلوك المعتاد لهذا النوع: <b>Splash → فحص الجلسة/التوكن → (تسجيل دخول) أو (الشاشة الرئيسية / قائمة الغرف)</b>.</div>
+</section>
+
+<!-- 3 -->
+<section id="screens">
+  <h2><span class="ic">🧩</span><span class="num">③</span> الشاشات والمكوّنات داخل التطبيق</h2>
+  <p class="lead">إجمالي المكوّنات المُعرّفة في الـ Manifest:</p>
+  <div class="grid g3" style="margin-bottom:20px">
+    <div class="card"><h3>84 Activity</h3><p>74 خاصة بالتطبيق (حزمة <code>blind.*</code>) + 10 من SDKs (Facebook, Google, Billing, ImageSelector)</p></div>
+    <div class="card"><h3>10 Service</h3><p>خدمتان للتطبيق + Firebase Messaging, GMS Measurement, Room, DataTransport</p></div>
+    <div class="card"><h3>7 Receiver</h3><p>FCM, Facebook Token, GMS Measurement, ProfileInstaller, JobScheduler</p></div>
+    <div class="card"><h3>8 Provider</h3><p>Firebase, Facebook, ImageSelector, AutoSize, Adjust, Startup</p></div>
+    <div class="card"><h3>1 Provider خاص</h3><p><code>blind.ivker.renders.rooting.SlideBottomBarGroupStateEvent</code></p></div>
+    <div class="card"><h3>مُصدَّرة (exported)</h3><p>3 Activities · 2 Services · 2 Receivers · 1 Provider — <span class="tag t-amber">يجب مراجعتها</span></p></div>
+  </div>
+  <p class="lead">عيّنة من الشاشات الخاصة بالتطبيق (الأسماء مموّهة — الوظيفة مُستنتَجة من الأصول والصلاحيات):</p>
+  <div class="scroll"><table class="data">
+    <thead><tr><th>الوظيفة المُرجّحة</th><th>الدليل</th></tr></thead>
+    <tbody>
+      <tr><td>Splash / نقطة الدخول</td><td>Launcher: <code>SFStPatternInfoUserActivity</code></td></tr>
+      <tr><td>غرفة صوتية حيّة (Live Room)</td><td>Agora RTC + أصول <code>svga/kroom</code>, <code>svga/live</code>, <code>hosttag</code></td></tr>
+      <tr><td>تسجيل الدخول</td><td>Facebook/Google SDK + <code>svga/login</code></td></tr>
+      <tr><td>ملف المستخدم / userspace</td><td><code>svga/userspace</code>, <code>svga/avatar</code>, <code>svga/medal</code></td></tr>
+      <tr><td>الهدايا والمتجر</td><td><code>svga/giftbox</code>, <code>svga/gift</code>, Google Billing</td></tr>
+      <tr><td>الثنائيات (CP/Couple)</td><td><code>svga/cp</code>, <code>svga/friend</code></td></tr>
+      <tr><td>الحظّ / السحب (Lucky Draw)</td><td><code>svga/lucky</code>, <code>svga/rocket</code>, <code>svga/bomb</code></td></tr>
+      <tr><td>التصنيفات ولوحة الشرف</td><td><code>svga/rank</code>, <code>svga/medal</code></td></tr>
+      <tr><td>الدردشة الفورية</td><td>Tencent IMSDK + NetEase NIM</td></tr>
+      <tr><td>اختيار/قصّ الصور</td><td>donkingliang ImageSelector Activities</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 4 -->
+<section id="flow">
+  <h2><span class="ic">🗺️</span><span class="num">④</span> خريطة التنقّل (Navigation Flow)</h2>
+  <p class="lead">تدفّق مُستنتَج بناءً على نمط التطبيق، الأصول، ومحرّك Agora:</p>
+  <div class="card">
+    <div class="flow">
+      <div class="frow"><div class="node start"><div class="t">Splash</div><div class="d">Launcher · تهيئة SDKs · فحص التوكن</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="frow">
+        <div class="node auth"><div class="t">تسجيل الدخول</div><div class="d">Facebook · Google · هاتف</div></div>
+        <div class="node core"><div class="t">جلسة نشطة → الرئيسية</div><div class="d">تخطّي الدخول</div></div>
+      </div>
+      <div class="arrow">▼</div>
+      <div class="frow"><div class="node core"><div class="t">الشاشة الرئيسية (Tabs)</div><div class="d">غرف · اكتشف · رسائل · ملفي</div></div></div>
+      <div class="arrow">▼</div>
+      <div class="frow">
+        <div class="node"><div class="t">🎙️ غرفة صوتية</div><div class="d">Agora RTC · مقاعد · هدايا</div></div>
+        <div class="node"><div class="t">💬 الدردشة</div><div class="d">Tencent/NetEase IM</div></div>
+        <div class="node"><div class="t">👤 الملف الشخصي</div><div class="d">ميداليات · CP · مستوى</div></div>
+        <div class="node"><div class="t">🛒 المحفظة/المتجر</div><div class="d">Google Billing · شحن</div></div>
+      </div>
+      <div class="arrow">▼</div>
+      <div class="frow">
+        <div class="node"><div class="t">🎁 إرسال هدية</div><div class="d">SVGA/mp4 animations</div></div>
+        <div class="node"><div class="t">🍀 ألعاب الحظّ</div><div class="d">Lucky · Rocket · Bomb</div></div>
+        <div class="node"><div class="t">🏆 التصنيفات</div><div class="d">Rank · لوحات شرف</div></div>
+      </div>
+    </div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--green)"></span>نقطة البداية</span>
+      <span><span class="dot" style="background:var(--amber)"></span>المصادقة</span>
+      <span><span class="dot" style="background:var(--accent)"></span>المسار الأساسي</span>
+      <span><span class="dot" style="background:var(--border)"></span>ميزات ثانوية</span>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section id="features">
+  <h2><span class="ic">⚙️</span><span class="num">⑤</span> الميزات الأساسية</h2>
+  <div class="grid g2">
+    <div class="card"><h3>🎙️ الغرف الصوتية الحيّة</h3><p>بثّ صوتي جماعي لحظي عبر <b>Agora RTC</b> (يشمل الصوت المكاني spatial audio ومركز المحتوى الموسيقي)، مع مقاعد وشارات مضيف (<code>hosttag</code>).</p></div>
+    <div class="card"><h3>💬 المراسلة الفورية</h3><p>محادثات فردية وجماعية عبر <b>Tencent IMSDK v8.5</b> و <b>NetEase NIM</b>.</p></div>
+    <div class="card"><h3>🎁 الهدايا الافتراضية</h3><p>مكتبة رسوم متحركة ضخمة (SVGA + animplayer/mp4-alpha): هدايا، صواريخ، قنابل، صناديق.</p></div>
+    <div class="card"><h3>💑 الثنائيات والعلاقات (CP)</h3><p>نظام ثنائيات/أصدقاء (<code>svga/cp</code>, <code>friend</code>) شائع في تطبيقات المواعدة الصوتية.</p></div>
+    <div class="card"><h3>🍀 ألعاب الحظّ</h3><p>عناصر سحب/حظّ (<code>lucky</code>, <code>rocket</code>, <code>bomb</code>) — آليات قد تُصنَّف كمقامرة افتراضية.</p></div>
+    <div class="card"><h3>🏆 التصنيف والتفاخر</h3><p>ميداليات، مستويات لعبة (<code>he_game_level</code>)، لوحات صدارة (<code>rank</code>).</p></div>
+    <div class="card"><h3>💄 فلاتر التجميل والوجه</h3><p><b>FaceUnity</b>: تجميل الوجه، معالجات AI للوجه/اليد/الجسم (<code>ai_face/hand/human_processor.bundle</code>).</p></div>
+    <div class="card"><h3>💳 الشحن والدفع</h3><p><b>Google Play Billing 8.0.0</b> لشراء العملات/الهدايا داخل التطبيق.</p></div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section id="api">
+  <h2><span class="ic">🌐</span><span class="num">⑥</span> السيرفرات وروابط الـ API</h2>
+  <div class="note" style="margin-bottom:18px">🔒 <b>ملاحظة جوهرية:</b> سيرفر التطبيق الخلفي (Backend API) <b>غير موجود كنصّ صريح</b> في أي مكان داخل ملفات <code>classes*.dex</code>. إنه مُخزَّن مُشفّراً داخل أصول التهيئة <code>assets/hel_*.config</code> (Base64 + تشفير XOR غير قياسي)، ويُفَكّ في وقت التشغيل — أسلوب إخفاء متعمّد لعنوان الخادم.</p></div>
+  <p class="lead">النطاقات/الخدمات المُكتشَفة (خدمات الطرف الثالث):</p>
+  <div class="scroll"><table class="data">
+    <thead><tr><th>الخدمة</th><th>النطاق / المعرّف</th><th>الغرض</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag t-red">Backend التطبيق</span></td><td>مُشفّر في <code>assets/hel_app.config</code></td><td>الـ API الرئيسي (غير مكشوف)</td></tr>
+      <tr><td>Agora RTC</td><td><code>io.agora.rtc2</code></td><td>محرّك الصوت/الفيديو اللحظي</td></tr>
+      <tr><td>Tencent IM</td><td><code>im.sdk.qcloud.com</code> · <code>sdk-im-1252463788.*.myqcloud.com</code></td><td>المراسلة الفورية (SDKAppID: 1252463788)</td></tr>
+      <tr><td>Firebase</td><td><code>tami-98c4a</code> · googleapis.com</td><td>إشعارات، تحليلات، Crashlytics، Remote Config</td></tr>
+      <tr><td>Facebook Graph</td><td><code>graph.facebook.com</code></td><td>تسجيل الدخول والتتبّع</td></tr>
+      <tr><td>Adjust</td><td><code>app.adjust.com</code> · <code>gdpr/ssrv.adjust.com</code></td><td>إسناد التسويق والتحليلات</td></tr>
+      <tr><td>Tencent Bugly / Beacon</td><td><code>bugly.qq.com</code> · <code>otheve.beacon.qq.com</code></td><td>تقارير الأعطال والتحليلات</td></tr>
+      <tr><td>Google Storage</td><td><code>tami-98c4a.appspot.com</code></td><td>تخزين الوسائط</td></tr>
+    </tbody>
+  </table></div>
+  <p class="lead" style="margin-top:20px">مُعرّفات ومفاتيح مُستخرَجة (مكشوفة داخل الحزمة):</p>
+  <table class="kv">
+    <tr><th>Firebase Project ID</th><td><code>tami-98c4a</code></td></tr>
+    <tr><th>Google App ID</th><td><code>1:205722956687:android:379a7370907da1dad811fa</code></td></tr>
+    <tr><th>FCM Sender ID</th><td><code>205722956687</code></td></tr>
+    <tr><th>Google API Key</th><td><code>AIzaSyBOFwxp-gdTbj9zn-FwBivOw4TBVYZs0DE</code></td></tr>
+    <tr><th>Google OAuth Web Client</th><td><code>205722956687-t4cbnr9...apps.googleusercontent.com</code></td></tr>
+    <tr><th>Facebook App ID</th><td><code>1970283893444483</code></td></tr>
+    <tr><th>Facebook Client Token</th><td><code>ca21baa7a0d5a31e0a427e86c23677ca</code></td></tr>
+    <tr><th>Tencent IM SDKAppID</th><td><code>1252463788</code></td></tr>
+  </table>
+</section>
+
+<!-- 7 -->
+<section id="auth">
+  <h2><span class="ic">🔐</span><span class="num">⑦</span> نظام تسجيل الدخول والتحقق</h2>
+  <p class="lead">يعتمد التطبيق على مصادقة اجتماعية عبر طرف ثالث ثم تبادل توكن مع الخادم الخلفي:</p>
+  <div class="grid g3">
+    <div class="card"><h3>📘 Facebook Login</h3><p>SDK كامل + <code>FacebookActivity</code> + مخطّط <code>fbconnect://cct.com.ysl.talk</code>. App ID: <code>1970283893444483</code>.</p></div>
+    <div class="card"><h3>🔵 Google Sign-In</h3><p>عبر GMS Auth + صلاحية <code>GET_ACCOUNTS</code> + OAuth Web Client من Firebase.</p></div>
+    <div class="card"><h3>📱 مصادقة الخادم</h3><p>بعد الدخول الاجتماعي يُتبادَل توكن مع الـ Backend (نقطته مُشفّرة في <code>hel_*.config</code>).</p></div>
+  </div>
+  <div class="note" style="margin-top:16px">آلية الجلسة: توكن يُحفَظ محلياً ويُفحَص عند الإقلاع لتخطّي شاشة الدخول. لا توجد أدلّة على مصادقة ثنائية (2FA) داخل الحزمة.</div>
+</section>
+
+<!-- 8 -->
+<section id="files">
+  <h2><span class="ic">🗂️</span><span class="num">⑧</span> تحليل الملفات المهمة (res/ و classes.dex)</h2>
+  <div class="grid g2">
+    <div>
+      <h3 style="color:#fff">📦 ملفات DEX (الكود)</h3>
+      <table class="kv">
+        <tr><th>classes.dex</th><td>7.55 MB</td></tr>
+        <tr><th>classes2.dex</th><td>8.35 MB</td></tr>
+        <tr><th>classes3.dex</th><td>3.88 MB</td></tr>
+        <tr><th>MultiDex</th><td>مُفعّل (androidsupportmultidex)</td></tr>
+        <tr><th>الحزمة الرئيسية</th><td><code>blind.ivker.*</code> — مموّهة بالكامل</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3 style="color:#fff">🎨 مجلد res/</h3>
+      <table class="kv">
+        <tr><th>Layouts</th><td>~724 ملف</td></tr>
+        <tr><th>Drawables</th><td>~2,287 ملف</td></tr>
+        <tr><th>Value dirs</th><td>126 مجلد · 125 لغة</td></tr>
+        <tr><th>Animations</th><td>~78 ملف</td></tr>
+        <tr><th>network_security</th><td><code>res/xml/b.xml</code> — cleartext مسموح</td></tr>
+      </table>
+    </div>
+  </div>
+  <h3 style="color:#fff;margin-top:22px">🧿 أصول مهمة (assets/)</h3>
+  <div>
+    <span class="pill">svga/ — 19 مجموعة رسوم (gift, cp, lucky, rocket, rank, live, kroom…)</span>
+    <span class="pill">graphics/ — face_beautification.bundle (FaceUnity)</span>
+    <span class="pill">model/ — ai_face / ai_hand / ai_human processors</span>
+    <span class="pill">roomEmoji/ — إيموجي الغرف + hel_faceConfig.txt</span>
+    <span class="pill t-red">hel_*.config — 7 ملفات تهيئة مُشفّرة (Base64+XOR)</span>
+    <span class="pill">hel_protocol_privacy/service.config — نصوص الخصوصية</span>
+    <span class="pill">billing.properties — Billing 8.0.0</span>
+  </div>
+</section>
+
+<!-- 9 -->
+<section id="tech">
+  <h2><span class="ic">🧰</span><span class="num">⑨</span> المكتبات والتقنيات المستخدمة</h2>
+  <div class="scroll"><table class="data">
+    <thead><tr><th>الفئة</th><th>المكتبة / التقنية</th></tr></thead>
+    <tbody>
+      <tr><td>الصوت/الفيديو اللحظي</td><td><span class="tag t-blue">Agora RTC</span> rtc2, spatial-audio, metachat, music-content-center, mediaplayer</td></tr>
+      <tr><td>المراسلة الفورية</td><td>Tencent IMSDK v8.5.6864 · NetEase NIM (netease)</td></tr>
+      <tr><td>فلاتر التجميل / AR</td><td>FaceUnity (beauty + AI face/hand/human)</td></tr>
+      <tr><td>الشبكة</td><td>Retrofit2 · OkHttp3 · okio</td></tr>
+      <tr><td>قاعدة البيانات المحلية</td><td>AndroidX Room (MultiInstanceInvalidationService)</td></tr>
+      <tr><td>الصور</td><td>Glide (bumptech) · donkingliang ImageSelector · PhotoView</td></tr>
+      <tr><td>الرسوم المتحركة</td><td>SVGAPlayer (opensource.svgaplayer) · animplayer · GIF (droidsonroids)</td></tr>
+      <tr><td>تسجيل الدخول</td><td>Facebook SDK · Google Play Services Auth</td></tr>
+      <tr><td>الدفع</td><td>Google Play Billing 8.0.0</td></tr>
+      <tr><td>Firebase</td><td>Messaging (FCM) · Analytics · Crashlytics · Remote Config · Installations</td></tr>
+      <tr><td>التحليلات/الإسناد</td><td>Adjust · Tencent Bugly · Tencent Beacon</td></tr>
+      <tr><td>واجهة/أدوات</td><td>AndroidX AppCompat · Material · AutoSize (jessyan) · Youth Banner · Kotlin Coroutines</td></tr>
+      <tr><td>لغة/بناء</td><td>Kotlin 1.8.10 · Gradle 8.7 · compileSdk 35 · MultiDex</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 10 -->
+<section id="security">
+  <h2><span class="ic">⚠️</span><span class="num">⑩</span> الملاحظات الأمنية ونقاط الضعف المحتملة</h2>
+
+  <div class="risk high">
+    <h4><span class="tag t-red">مرتفع</span> السماح بحركة مرور غير مشفّرة (Cleartext HTTP)</h4>
+    <p><code>network-security-config</code> يضبط <code>cleartextTrafficPermitted="true"</code> لكل النطاقات — يسمح باتصالات HTTP عادية عرضة للتنصّت وهجمات الوسيط (MITM).</p>
+  </div>
+
+  <div class="risk med">
+    <h4><span class="tag t-amber">متوسط</span> مفاتيح وأسرار مكشوفة داخل الحزمة</h4>
+    <p>مفتاح Google API، وToken عميل Facebook، ومُعرّفات التطبيقات كلها قابلة للاستخراج من الحزمة. المفروض تقييدها من لوحات التحكّم (SHA-restrictions / حدود الاستخدام) وإلا يمكن إساءة استخدامها.</p>
+  </div>
+
+  <div class="risk med">
+    <h4><span class="tag t-amber">متوسط</span> إخفاء نقطة الخادم عبر تشفير من طرف العميل</h4>
+    <p>عنوان الـ Backend مُشفّر في <code>hel_*.config</code>، لكن مفتاح الفكّ موجود داخل التطبيق نفسه — أي أنه <b>إخفاء لا تشفير حقيقي</b>؛ يمكن استخراجه بالتشغيل الديناميكي (Frida/تتبّع).</p>
+  </div>
+
+  <div class="risk med">
+    <h4><span class="tag t-amber">متوسط</span> مكوّنات مُصدَّرة (exported)</h4>
+    <p>3 Activities و2 Services و2 Receivers ومزوّد بيانات مُصدَّرون؛ يجب التحقّق من عدم إمكانية استدعائها من تطبيقات خبيثة لتجاوز منطق التطبيق.</p>
+  </div>
+
+  <div class="risk med">
+    <h4><span class="tag t-amber">متوسط</span> صلاحيات حسّاسة واسعة</h4>
+    <p><code>RECORD_AUDIO</code>, <code>CAMERA</code>, <code>SYSTEM_ALERT_WINDOW</code> (نوافذ عائمة فوق التطبيقات), <code>GET_ACCOUNTS</code>, <code>REORDER_TASKS</code>, تخزين خارجي كامل — سطح خصوصية كبير يستلزم إفصاحاً واضحاً.</p>
+  </div>
+
+  <div class="risk low">
+    <h4><span class="tag t-green">اعتبار قانوني/تنظيمي</span> آليات حظّ/مقامرة افتراضية</h4>
+    <p>عناصر <code>lucky</code> / <code>rocket</code> / <code>bomb</code> مع شراء داخل التطبيق قد تُصنَّف كمقامرة افتراضية في بعض الأسواق (مثل دول الخليج) وتتعارض مع سياسات المتاجر.</p>
+  </div>
+
+  <div class="risk low">
+    <h4><span class="tag t-green">إيجابي</span> تمويه قوي وحماية ضد الهندسة العكسية</h4>
+    <p>تمويه شامل لأسماء الأصناف بأسماء مضلّلة + تعدد DEX + تشفير التهيئة يرفع كلفة التحليل — مؤشر على وعي أمني نسبي لدى المطوّر.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    تقرير هندسة عكسية تقني — <b>Tami v3.02.128</b> (<code>com.ysl.talk</code>) · أُنشئ آلياً عبر تحليل static (jadx / unzip / strings).<br>
+    الغرض تعليمي/تحليلي بحت. جميع المفاتيح المذكورة مُستخرَجة من ملف APK متاح.
+  </div>
+</footer>
+
+</body>
+</html>
